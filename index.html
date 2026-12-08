@@ -1236,6 +1236,94 @@
   }
 
   .ios-overlay-close:active { background: var(--border); }
+
+  /* ===== نافذة اسم القطة ===== */
+  .name-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10002;
+    background: rgba(0, 0, 0, 0.6);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    animation: fade 0.25s ease;
+  }
+
+  .name-modal-overlay.show { display: flex; }
+
+  .name-modal {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--gold);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 420px;
+    padding: 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    animation: bannerUp 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .name-modal-icon {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 14px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 26px;
+    box-shadow: 0 8px 20px rgba(212, 175, 55, 0.35);
+  }
+
+  .name-modal h3 {
+    margin: 0 0 6px;
+    text-align: center;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--primary-dark);
+  }
+
+  html[data-theme="dark"] .name-modal h3 { color: var(--text); }
+
+  .name-modal p {
+    margin: 0 0 18px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+
+  .name-modal label {
+    display: block;
+    font-weight: 700;
+    font-size: 0.88rem;
+    margin-bottom: 8px;
+  }
+
+  .name-modal input {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 14px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
+
+  .name-modal input:focus {
+    border-color: var(--gold);
+    background: var(--surface);
+    box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.12);
+  }
+
+  .name-modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+  .name-modal-actions .btn { flex: 1 1 0; padding: 12px; }
 </style>
 </head>
 <body>
@@ -1406,6 +1494,23 @@
       <a href="tel:+966553999737" dir="ltr">0553999737</a>
     </span>
   </footer>
+</div>
+
+<!-- نافذة اسم القطة -->
+<div class="name-modal-overlay no-print" id="nameModalOverlay">
+  <div class="name-modal" role="dialog" aria-modal="true" aria-labelledby="nameModalTitle">
+    <div class="name-modal-icon" id="nameModalIcon">＋</div>
+    <h3 id="nameModalTitle">قطة جديدة</h3>
+    <p id="nameModalHint"></p>
+    <form id="nameModalForm" autocomplete="off">
+      <label for="nameModalInput" id="nameModalLabel">اسم القطة</label>
+      <input type="text" id="nameModalInput" maxlength="40" required>
+      <div class="name-modal-actions">
+        <button type="button" class="btn btn-soft" id="nameModalCancel">إلغاء</button>
+        <button type="submit" class="btn btn-primary" id="nameModalSubmit">حفظ</button>
+      </div>
+    </form>
+  </div>
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -1918,46 +2023,108 @@
     toast("تم فتح «" + state.name + "»");
   }
 
+  var nameModalMode = null;
+
+  function openNameModal(mode) {
+    var overlay = $("#nameModalOverlay");
+    var input = $("#nameModalInput");
+    var title = $("#nameModalTitle");
+    var hint = $("#nameModalHint");
+    var label = $("#nameModalLabel");
+    var submit = $("#nameModalSubmit");
+    var icon = $("#nameModalIcon");
+
+    nameModalMode = mode;
+    if (mode === "create") {
+      icon.textContent = "＋";
+      title.textContent = "إنشاء قطة جديدة";
+      hint.textContent = "أدخل اسمًا مميزًا للقطة الجديدة، وستبدأ بها فورًا فارغة.";
+      label.textContent = "اسم القطة الجديدة";
+      input.value = "قطة " + (store.cats.length + 1);
+      input.placeholder = "مثال: رحلة البر، سهرة الشاليه";
+      submit.textContent = "إنشاء القطة";
+    } else {
+      icon.textContent = "✏️";
+      title.textContent = "تعديل اسم القطة";
+      hint.textContent = "الاسم الحالي: «" + state.name + "»";
+      label.textContent = "الاسم الجديد";
+      input.value = state.name;
+      input.placeholder = "اكتب الاسم الجديد";
+      submit.textContent = "حفظ التعديلات";
+    }
+
+    overlay.classList.add("show");
+    setTimeout(function () {
+      input.focus();
+      input.select();
+    }, 60);
+  }
+
+  function closeNameModal() {
+    $("#nameModalOverlay").classList.remove("show");
+    nameModalMode = null;
+  }
+
+  $("#nameModalForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+    var input = $("#nameModalInput");
+    var name = input.value.trim().replace(/\s+/g, " ");
+
+    if (nameModalMode === "create") {
+      if (!name) name = "قطة " + (store.cats.length + 1);
+      if (store.cats.some(function (cat) { return cat.name.toLowerCase() === name.toLowerCase(); })) {
+        toast("يوجد قطة بهذا الاسم مسبقاً", "error");
+        input.focus();
+        return;
+      }
+      closeNameModal();
+      var cat = makeCat(name);
+      store.cats.push(cat);
+      state = cat;
+      editingParticipantId = null;
+      editingExpenseId = null;
+      resetParticipantForm();
+      resetExpenseForm();
+      save();
+      renderAll();
+      toast("تم إنشاء «" + name + "» والبدء بها ✨");
+    } else if (nameModalMode === "rename") {
+      if (!name) {
+        toast("الاسم لا يمكن أن يكون فارغاً", "error");
+        input.focus();
+        return;
+      }
+      if (store.cats.some(function (cat) { return cat.id !== state.id && cat.name.toLowerCase() === name.toLowerCase(); })) {
+        toast("يوجد قطة بهذا الاسم مسبقاً", "error");
+        input.focus();
+        return;
+      }
+      closeNameModal();
+      state.name = name;
+      save();
+      renderAll();
+      toast("تم تغيير اسم القطة إلى «" + name + "» ✓");
+    }
+  });
+
+  $("#nameModalCancel").addEventListener("click", closeNameModal);
+
+  $("#nameModalOverlay").addEventListener("click", function (event) {
+    if (event.target === event.currentTarget) closeNameModal();
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && nameModalMode) closeNameModal();
+  });
+
   function createCat() {
     setMenu(false);
-    var suggested = "قطة " + (store.cats.length + 1);
-    var name = prompt("ما اسم القطة الجديدة؟", suggested);
-    if (name === null) return;
-    name = name.trim().replace(/\s+/g, " ");
-    if (!name) name = suggested;
-    if (store.cats.some(function (cat) { return cat.name.toLowerCase() === name.toLowerCase(); })) {
-      toast("يوجد قطة بهذا الاسم مسبقاً", "error");
-      return;
-    }
-    var cat = makeCat(name);
-    store.cats.push(cat);
-    state = cat;
-    editingParticipantId = null;
-    editingExpenseId = null;
-    resetParticipantForm();
-    resetExpenseForm();
-    save();
-    renderAll();
-    toast("تم إنشاء «" + name + "» والبدء بها ✨");
+    openNameModal("create");
   }
 
   function renameCat() {
     setMenu(false);
-    var name = prompt("اسم القطة الحالي: «" + state.name + "»\nاكتب الاسم الجديد:", state.name);
-    if (name === null) return;
-    name = name.trim().replace(/\s+/g, " ");
-    if (!name) {
-      toast("الاسم لا يمكن أن يكون فارغاً", "error");
-      return;
-    }
-    if (store.cats.some(function (cat) { return cat.id !== state.id && cat.name.toLowerCase() === name.toLowerCase(); })) {
-      toast("يوجد قطة بهذا الاسم مسبقاً", "error");
-      return;
-    }
-    state.name = name;
-    save();
-    renderAll();
-    toast("تم تغيير اسم القطة إلى «" + name + "» ✓");
+    openNameModal("rename");
   }
 
   function deleteCat() {
