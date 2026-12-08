@@ -647,8 +647,10 @@
 
   .expense-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "main amount";
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "amount main"
+      "parts main";
     align-items: start;
     column-gap: 14px;
     row-gap: 10px;
@@ -660,7 +662,7 @@
     box-shadow: var(--shadow);
   }
 
-  .exp-main { grid-area: main; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+  .exp-main { grid-area: main; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; text-align: start; }
 
   .exp-title, .person-title {
     background: none;
@@ -725,6 +727,8 @@
   }
 
   .exp-amount small { font-size: 0.75rem; font-weight: 600; opacity: 0.9; }
+
+  .exp-parts { grid-area: parts; justify-self: end; align-self: start; }
 
   .empty {
     text-align: center;
@@ -916,6 +920,7 @@
     .card-head-actions { width: 100%; }
     .card-head-actions .btn { flex: 1 1 auto; }
     .grid-2 { grid-template-columns: 1fr; gap: 12px; }
+    .grid-2.amount-payer-row { grid-template-columns: 1fr 1fr; gap: 10px; }
     .tabs {
       width: 100%;
       bottom: 0;
@@ -1317,18 +1322,18 @@
         <div class="card expense-form-card">
         <div class="edit-banner" id="expenseEditBanner">✏️ أنت الآن في وضع التعديل. عدّل البيانات ثم اضغط «حفظ التعديلات».</div>
         <form id="expenseForm" autocomplete="off">
-          <div class="grid-2">
+          <div class="field-block">
             <label class="field">
               وصف المصروف
               <input type="text" id="expDesc" placeholder="مثال: عشاء، قهوة، حطب، بنزين" maxlength="60" required>
             </label>
+          </div>
+
+          <div class="grid-2 amount-payer-row">
             <label class="field">
               المبلغ (ريال)
               <input type="number" id="expAmount" step="0.01" min="0.01" placeholder="0.00" inputmode="decimal" required>
             </label>
-          </div>
-
-          <div class="field-block">
             <label class="field">
               من دفع المبلغ؟
               <select id="expPayer" required></select>
@@ -1399,6 +1404,7 @@
   <footer>
     «قطة شباب» · البيانات محفوظة على جهازك فقط
     <span class="footer-credit">
+      <span>جميع الحقوق محفوظة ©</span>
       <span>تصميم و برمجة</span>
       <strong>عبدالعزيز الحودي</strong>
       <a href="tel:+966553999737" dir="ltr">0553999737</a>
@@ -1814,8 +1820,7 @@
         var excluded = state.participants.filter(function (p) {
           return (e.participantIds || []).indexOf(p.id) === -1;
         });
-        var chips = '<span class="exp-chip">دفعه: <b>' + esc(nameOf(e.payerId)) + '</b></span>' +
-          '<span class="exp-chip">المشاركون: <b>' + (e.participantIds || []).length + '</b></span>';
+        var chips = '<span class="exp-chip">دفعه: <b>' + esc(nameOf(e.payerId)) + '</b></span>';
         if (excluded.length) chips += '<span class="exp-chip warn">استُثني: ' + excluded.map(function (p) { return esc(p.name); }).join("، ") + '</span>';
         return '<div class="expense-row">' +
           '<div class="exp-main">' +
@@ -1827,6 +1832,7 @@
             '</div>' +
           '</div>' +
           '<div class="exp-amount">' + money(e.amount) + ' <small>ريال</small></div>' +
+          '<div class="exp-parts"><span class="exp-chip">المشاركون: <b>' + (e.participantIds || []).length + '</b></span></div>' +
         '</div>';
       }).join("");
     }
