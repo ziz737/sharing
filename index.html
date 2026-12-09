@@ -42,6 +42,7 @@
     --amber-border: rgba(212, 175, 55, 0.35);
     --shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
     --radius: 16px;
+    --amount-size: 1.55rem;
   }
 
   html[data-theme="dark"] {
@@ -268,7 +269,7 @@
   .hero-stat + .hero-stat { border-inline-start: 1px solid var(--border); }
 
   .hero-stat span { color: var(--muted); font-size: 1rem; font-weight: 700; }
-  .hero-stat strong { color: var(--gold-dark); font-size: 1.55rem; font-weight: 800; line-height: 1.3; }
+  .hero-stat strong { color: var(--gold-dark); font-size: var(--amount-size); font-weight: 800; line-height: 1.3; }
   .hero-stat strong small { font-size: 0.75rem; font-weight: 600; }
   html[data-theme="dark"] .hero-stat strong { color: var(--gold-light); }
 
@@ -721,7 +722,7 @@
     border-radius: 999px;
     padding: 7px 14px;
     font-weight: 800;
-    font-size: 0.98rem;
+    font-size: var(--amount-size);
     white-space: nowrap;
     box-shadow: 0 4px 14px rgba(212, 175, 55, 0.35);
   }
@@ -792,7 +793,7 @@
 
   .balance-net-label { color: var(--muted); font-size: 0.9rem; font-weight: 700; white-space: nowrap; }
 
-  .net-value { font-size: 1.4rem; font-weight: 800; line-height: 1.35; }
+  .net-value { font-size: var(--amount-size); font-weight: 800; line-height: 1.35; }
   .net-value.pos { color: var(--success); }
   .net-value.neg { color: var(--danger); }
   .net-value.zero { color: var(--muted); }
@@ -819,7 +820,7 @@
   }
 
   .mini-box span { color: var(--muted); font-size: 0.9rem; font-weight: 700; }
-  .mini-box b { color: var(--text); font-weight: 800; font-size: 1.4rem; line-height: 1.35; white-space: nowrap; }
+  .mini-box b { color: var(--text); font-weight: 800; font-size: var(--amount-size); line-height: 1.35; white-space: nowrap; }
   .mini-box b small { font-size: 0.75rem; font-weight: 600; color: var(--muted); }
 
   .transfer-list { display: flex; flex-direction: column; gap: 10px; }
@@ -857,7 +858,7 @@
     border-radius: 999px;
     padding: 8px 16px;
     font-weight: 800;
-    font-size: 1rem;
+    font-size: var(--amount-size);
     white-space: nowrap;
     box-shadow: 0 4px 14px rgba(212, 175, 55, 0.35);
   }
@@ -912,7 +913,6 @@
     .menu-actions .btn:first-child { flex: 2 1 0; }
     .hero-stats { padding: 12px 4px; }
     .hero-stat { padding: 2px 12px; }
-    .hero-stat strong { font-size: 1.3rem; }
     .card { padding: 16px; border-radius: 15px; }
     .card-head h2 { font-size: 1.05rem; }
     .card-head-actions { width: 100%; }
@@ -936,7 +936,7 @@
     .tab-icon { font-size: 18px; }
     .tab-label { font-size: 0.76rem; }
     .toast { bottom: 96px; }
-    .exp-amount { font-size: 1rem; }
+    :root { --amount-size: 1.3rem; }
 
     /* توافق الجوال الكامل */
     .btn { min-height: 44px; }
@@ -952,8 +952,6 @@
 
     .transfer-card { flex-wrap: wrap; row-gap: 10px; padding: 14px; }
     .t-text { font-size: 1rem; }
-    .t-amount { font-size: 0.98rem; }
-
     .action-row .btn { flex: 1 1 100%; }
   }
 
@@ -962,7 +960,7 @@
     .hero h1 { font-size: 1.45rem; }
     .brand-name { font-size: 1.05rem; }
     .menu-actions .btn { padding-inline: 10px; }
-    .hero-stat strong { font-size: 1.2rem; }
+    :root { --amount-size: 1.2rem; }
   }
 
   /* ---------- Print ---------- */
@@ -1324,6 +1322,42 @@
 
   .name-modal-actions { display: flex; gap: 10px; margin-top: 20px; }
   .name-modal-actions .btn { flex: 1 1 0; padding: 12px; }
+
+  /* ===== نافذة تأكيد الحذف ===== */
+  .confirm-modal-icon {
+    background: linear-gradient(135deg, var(--danger), #991b1b);
+    box-shadow: 0 8px 20px rgba(220, 38, 38, 0.35);
+  }
+
+  .confirm-modal .name-modal-actions { margin-top: 20px; }
+
+  .confirm-details {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 16px;
+    text-align: start;
+  }
+
+  .confirm-detail {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--danger-soft);
+    border: 1px solid transparent;
+    border-radius: 11px;
+    padding: 10px 14px;
+    font-size: 0.88rem;
+  }
+
+  .confirm-detail strong { color: var(--danger); white-space: nowrap; }
+  .confirm-detail span { color: var(--text); }
+
+  .btn-confirm-delete {
+    background: linear-gradient(135deg, var(--danger), #991b1b);
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(220, 38, 38, 0.3);
+  }
 </style>
 </head>
 <body>
@@ -1513,6 +1547,20 @@
   </div>
 </div>
 
+<!-- نافذة تأكيد الحذف -->
+<div class="name-modal-overlay no-print" id="confirmModalOverlay">
+  <div class="name-modal confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmModalTitle" aria-describedby="confirmModalText">
+    <div class="name-modal-icon confirm-modal-icon">🗑️</div>
+    <h3 id="confirmModalTitle">تأكيد الحذف</h3>
+    <p id="confirmModalText"></p>
+    <div class="confirm-details" id="confirmModalDetails"></div>
+    <div class="name-modal-actions">
+      <button type="button" class="btn btn-soft" id="confirmModalCancel">إلغاء</button>
+      <button type="button" class="btn btn-confirm-delete" id="confirmModalOk">نعم، احذف</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <!-- INSTALL BANNER -->
@@ -1627,11 +1675,18 @@
   }
 
   /* ---------- البيانات ---------- */
-  function makeCat(name) {
-    return { id: uid(), name: name, participants: [], expenses: [], demo: false, createdAt: Date.now() };
+  function makeCat(name, createdAt) {
+    return { id: uid(), name: name, participants: [], expenses: [], demo: false, createdAt: createdAt || Date.now() };
   }
 
   function loadStore() {
+    var needsSave = false;
+
+    function validCreatedAt(value) {
+      var n = parseInt(value, 10);
+      return isFinite(n) && n > 0 ? n : null;
+    }
+
     try {
       var raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
@@ -1640,19 +1695,23 @@
           var cats = parsed.cats.filter(function (c) {
             return c && Array.isArray(c.participants) && Array.isArray(c.expenses);
           }).map(function (c) {
+            var created = validCreatedAt(c.createdAt);
+            if (!created) needsSave = true;
             return {
               id: c.id || uid(),
               name: c.name || "قطة",
               participants: c.participants,
               expenses: c.expenses,
               demo: !!c.demo,
-              createdAt: c.createdAt || Date.now()
+              createdAt: created
             };
           }).filter(function (c) { return !c.demo; });
+          var missing = cats.filter(function (c) { return !c.createdAt; });
+          if (missing.length && !needsSave) needsSave = true;
           if (cats.length) {
             var activeId = parsed.activeCatId;
             if (!cats.some(function (c) { return c.id === activeId; })) activeId = cats[0].id;
-            return { cats: cats, activeCatId: activeId, theme: parsed.theme === "dark" ? "dark" : "light" };
+            return { cats: cats, activeCatId: activeId, theme: parsed.theme === "dark" ? "dark" : "light", needsSave: needsSave };
           }
         }
       }
@@ -1662,10 +1721,12 @@
         var old = JSON.parse(oldRaw);
         if (old && !old.demo && Array.isArray(old.participants) && Array.isArray(old.expenses)) {
           var migrated = makeCat("قطة شباب");
+          var migratedCreated = validCreatedAt(old.createdAt);
+          if (migratedCreated) migrated.createdAt = migratedCreated;
           migrated.participants = old.participants;
           migrated.expenses = old.expenses;
           migrated.demo = !!old.demo;
-          return { cats: [migrated], activeCatId: migrated.id, theme: old.theme === "dark" ? "dark" : "light" };
+          return { cats: [migrated], activeCatId: migrated.id, theme: old.theme === "dark" ? "dark" : "light", needsSave: true };
         }
       }
     } catch (error) {
@@ -1673,7 +1734,7 @@
     }
 
     var first = makeCat("قطة شباب");
-    return { cats: [first], activeCatId: first.id, theme: "light" };
+    return { cats: [first], activeCatId: first.id, theme: "light", needsSave: true };
   }
 
   var store = loadStore();
@@ -1692,6 +1753,15 @@
     } catch (error) {
       console.warn("تعذر حفظ البيانات:", error);
     }
+  }
+
+  if (store.needsSave) {
+    var nowForMissing = Date.now();
+    store.cats.forEach(function (cat) {
+      if (!cat.createdAt || isNaN(new Date(cat.createdAt).getTime())) cat.createdAt = nowForMissing;
+    });
+    delete store.needsSave;
+    save();
   }
 
   /* ---------- الحسابات ---------- */
@@ -1955,12 +2025,12 @@
     } else {
       balanceBox.innerHTML = balances.map(function (b) {
         var kind = b.net > 0 ? "pos" : (b.net < 0 ? "neg" : "zero");
-        var netLabel = b.net > 0 ? "المستحق له" : (b.net < 0 ? "المستحق عليه" : "الصافي");
+        var netLabel = b.net > 0 ? "له" : (b.net < 0 ? "عليه" : "الصافي");
         return '<div class="balance-card ' + kind + '">' +
           '<div class="balance-head"><strong class="balance-name">' + esc(b.name) + '</strong></div>' +
           '<div class="balance-boxes">' +
             '<div class="mini-box"><span>دفع</span><b>' + money(b.paid) + ' <small>ريال</small></b></div>' +
-            '<div class="mini-box"><span>نصيبه</span><b>' + money(b.owes) + ' <small>ريال</small></b></div>' +
+            '<div class="mini-box"><span>القطة</span><b>' + money(b.owes) + ' <small>ريال</small></b></div>' +
           '</div>' +
           '<div class="balance-net ' + kind + '"><span class="balance-net-label">' + netLabel + '</span><span class="net-value ' + kind + '">' + money(Math.abs(b.net)) + ' <small>ريال</small></span></div>' +
         '</div>';
@@ -2127,24 +2197,73 @@
     openNameModal("rename");
   }
 
+  var confirmCallback = null;
+
+  function openConfirmModal(options) {
+    $("#confirmModalTitle").textContent = options.title;
+    $("#confirmModalText").textContent = options.text;
+    $("#confirmModalOk").textContent = options.okText || "نعم، احذف";
+    var detailsBox = $("#confirmModalDetails");
+    detailsBox.innerHTML = (options.details || []).map(function (d) {
+      return '<div class="confirm-detail"><span>' + esc(d.label) + '</span><strong>' + esc(d.value) + '</strong></div>';
+    }).join("");
+    confirmCallback = options.onConfirm;
+    $("#confirmModalOverlay").classList.add("show");
+    $("#confirmModalCancel").focus();
+  }
+
+  function closeConfirmModal() {
+    $("#confirmModalOverlay").classList.remove("show");
+    confirmCallback = null;
+  }
+
+  $("#confirmModalOk").addEventListener("click", function () {
+    var cb = confirmCallback;
+    closeConfirmModal();
+    if (cb) cb();
+  });
+
+  $("#confirmModalCancel").addEventListener("click", closeConfirmModal);
+
+  $("#confirmModalOverlay").addEventListener("click", function (event) {
+    if (event.target === event.currentTarget) closeConfirmModal();
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && $("#confirmModalOverlay").classList.contains("show")) {
+      closeConfirmModal();
+    }
+  });
+
   function deleteCat() {
     setMenu(false);
     if (store.cats.length === 1) {
       toast("لا يمكن حذف القطة الوحيدة", "error");
       return;
     }
-    if (!confirm('هل تريد حذف القطة «' + state.name + '» وكل بياناتها؟\n\nلا يمكن التراجع عن هذا الخيار.')) return;
-    var index = store.cats.findIndex(function (cat) { return cat.id === state.id; });
-    if (index === -1) return;
-    store.cats.splice(index, 1);
-    state = store.cats[0];
-    editingParticipantId = null;
-    editingExpenseId = null;
-    resetParticipantForm();
-    resetExpenseForm();
-    save();
-    renderAll();
-    toast("تم حذف القطة ✓");
+    openConfirmModal({
+      title: "حذف القطة",
+      text: "هل أنت متأكد من حذف هذه القطة نهائيًا؟ لا يمكن التراجع عن هذا الخيار.",
+      details: [
+        { label: "اسم القطة", value: state.name },
+        { label: "المشاركون", value: state.participants.length + " أشخاص" },
+        { label: "المصاريف", value: state.expenses.length + " مصروف" }
+      ],
+      okText: "نعم، احذف القطة",
+      onConfirm: function () {
+        var index = store.cats.findIndex(function (cat) { return cat.id === state.id; });
+        if (index === -1) return;
+        store.cats.splice(index, 1);
+        state = store.cats[0];
+        editingParticipantId = null;
+        editingExpenseId = null;
+        resetParticipantForm();
+        resetExpenseForm();
+        save();
+        renderAll();
+        toast("تم حذف القطة ✓");
+      }
+    });
   }
 
   /* ---------- التabbing ---------- */
@@ -2248,20 +2367,27 @@
       var person = state.participants.find(function (item) { return item.id === personId; });
       if (!person) return;
       var payerCount = state.expenses.filter(function (e) { return e.payerId === personId; }).length;
-      var message = 'هل تريد حذف «' + person.name + '» من القطة؟';
-      if (payerCount) message += "\n\nسيتم أيضاً حذف " + payerCount + " مصروف دفعها هذا الشخص.";
-      message += "\n\nسيُزال من قائمة المشاركين في بقية المصاريف.";
-      if (!confirm(message)) return;
+      var details = [{ label: "المشارك", value: person.name }];
+      if (payerCount) details.push({ label: "مصاريف دفعها وستُحذف", value: payerCount + " مصروف" });
+      details.push({ label: "بقية المصاريف", value: "سيُزال من مشاركيها" });
 
-      state.expenses = state.expenses.filter(function (e) { return e.payerId !== personId; });
-      state.expenses.forEach(function (e) {
-        e.participantIds = (e.participantIds || []).filter(function (pid) { return pid !== personId; });
+      openConfirmModal({
+        title: "حذف المشارك",
+        text: "هل تريد حذف هذا المشارك من القطة؟ سيتم تحديث جميع الحسابات تلقائيًا.",
+        details: details,
+        okText: "نعم، احذف المشارك",
+        onConfirm: function () {
+          state.expenses = state.expenses.filter(function (e) { return e.payerId !== personId; });
+          state.expenses.forEach(function (e) {
+            e.participantIds = (e.participantIds || []).filter(function (pid) { return pid !== personId; });
+          });
+          state.participants = state.participants.filter(function (item) { return item.id !== personId; });
+          if (editingParticipantId === personId) resetParticipantForm();
+          save();
+          renderAll();
+          toast("تم حذف المشارك وتحديث الحسابات ✓");
+        }
       });
-      state.participants = state.participants.filter(function (item) { return item.id !== personId; });
-      if (editingParticipantId === personId) resetParticipantForm();
-      save();
-      renderAll();
-      toast("تم حذف المشارك وتحديث الحسابات ✓");
     }
   });
 
@@ -2383,12 +2509,23 @@
       var expenseId = del.getAttribute("data-del-expense");
       var expense = state.expenses.find(function (item) { return item.id === expenseId; });
       if (!expense) return;
-      if (!confirm('هل تريد حذف مصروف «' + expense.desc + '» بقيمة ' + money(expense.amount) + ' ريال؟')) return;
-      state.expenses = state.expenses.filter(function (item) { return item.id !== expenseId; });
-      if (editingExpenseId === expenseId) resetExpenseForm();
-      save();
-      renderAll();
-      toast("تم حذف المصروف ✓");
+      openConfirmModal({
+        title: "حذف المصروف",
+        text: "هل تريد حذف هذا المصروف نهائيًا؟ سيتم تحديث جميع الحسابات تلقائيًا.",
+        details: [
+          { label: "المصروف", value: expense.desc },
+          { label: "المبلغ", value: money(expense.amount) + " ريال" },
+          { label: "دفعه", value: nameOf(expense.payerId) }
+        ],
+        okText: "نعم، احذف المصروف",
+        onConfirm: function () {
+          state.expenses = state.expenses.filter(function (item) { return item.id !== expenseId; });
+          if (editingExpenseId === expenseId) resetExpenseForm();
+          save();
+          renderAll();
+          toast("تم حذف المصروف ✓");
+        }
+      });
     }
   });
 
